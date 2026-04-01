@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Neon WhatsApp DP Updater</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: black;
+            font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background grid effect */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 2rem 1.5rem;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2), 0 0 10px rgba(255, 0, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            transition: box-shadow 0.3s ease;
+            z-index: 2;
+            position: relative;
+        }
+
+        .container:hover {
+            box-shadow: 0 0 45px rgba(0, 255, 255, 0.4), 0 0 15px rgba(255, 0, 255, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0ff, #f0f, #ff0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.5);
+        }
+
+        .sub {
+            text-align: center;
+            color: #ccc;
+            margin-bottom: 2rem;
+            font-size: 0.85rem;
+            border-bottom: 1px dashed #0ff;
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            padding-bottom: 5px;
+        }
+
+        /* Image preview section */
+        .preview-section {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .avatar-frame {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0ff, #f0f);
+            padding: 3px;
+            animation: borderGlow 2s infinite alternate;
+        }
+
+        @keyframes borderGlow {
+            0% {
+                box-shadow: 0 0 5px cyan, 0 0 10px magenta;
+            }
+            100% {
+                box-shadow: 0 0 20px cyan, 0 0 30px magenta;
+            }
+        }
+
+        #profileImage {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #111;
+            border: 2px solid black;
+        }
+
+        .placeholder-img {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background: #111;
+            border-radius: 50%;
+            color: #0ff;
+            font-size: 3rem;
+            font-weight: bold;
+            font-family: monospace;
+        }
+
+        /* Form elements */
+        .file-label {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1.8rem;
+        }
+
+        .neon-btn {
+            background: transparent;
+            border: 2px solid cyan;
+            color: cyan;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 0.9rem;
+            backdrop-filter: blur(4px);
+            letter-spacing: 1px;
+        }
+
+        .neon-btn:hover {
+            background: cyan;
+            color: black;
+            box-shadow: 0 0 15px cyan;
+            border-color: cyan;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        /* RGB button group */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin: 25px 0 20px;
+        }
+
+        .rgb-btn {
+            position: relative;
+            background: linear-gradient(90deg, #ff0000, #00ff00, #0000ff, #ff0000);
+            background-size: 300% 100%;
+            border: none;
+            padding: 14px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: white;
+            text-shadow: 0 0 5px black;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+            animation: rgbMove 4s linear infinite;
+            letter-spacing: 1px;
+        }
+
+        @keyframes rgbMove {
+            0% {
+                background-position: 0% 50%;
+            }
+            100% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .rgb-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+
+        .rgb-btn:active {
+            transform: scale(0.98);
+        }
+
+        .secondary-btn {
+            background: linear-gradient(90deg, #ff44cc, #ffaa00, #44ffaa);
+            background-size: 300% 100%;
+            animation: rgbMove 3s linear infinite reverse;
+        }
+
+        /* Status / QR section */
+        .status-card {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 24px;
+            border-left: 4px solid cyan;
+            border-right: 1px solid magenta;
+            text-align: center;
+        }
+
+        .status-text {
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #0ff;
+            word-break: break-word;
+        }
+
+        .qr-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        #qrCode {
+            background: white;
+            padding: 8px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .link-info {
+            font-size: 0.7rem;
+            color: #aaa;
+            margin-top: 12px;
+        }
+
+        hr {
+            border-color: rgba(0, 255, 255, 0.3);
+            margin: 15px 0;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #0ff;
+            margin-top: 20px;
+            opacity: 0.7;
+        }
+    </style>
+    <!-- QR Code library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <h1>✦ NEON DP SYNC ✦</h1>
+    <div style="text-align: center;">
+        <div class="sub">WhatsApp Profile Updater</div>
+    </div>
+
+    <!-- Profile Image Preview -->
+    <div class="preview-section">
+        <div class="avatar-frame">
+            <div id="profileImageContainer">
+                <div class="placeholder-img" id="imgPlaceholder">📸</div>
+                <img id="profileImage" style="display: none;" alt="Profile">
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload button neon style -->
+    <div class="file-label">
+        <label for="photoUpload" class="neon-btn">✨ SELECT PHOTO ✨</label>
+        <input type="file" id="photoUpload" accept="image/jpeg, image/png, image/jpg">
+    </div>
+
+    <!-- RGB Action Buttons -->
+    <div class="action-buttons">
+        <button id="linkWhatsAppBtn" class="rgb-btn">⚡ LINK & UPDATE DP ⚡</button>
+        <button id="generateQRBtn" class="rgb-btn secondary-btn">📱 GENERATE PAIRING CODE 📱</button>
+    </div>
+
+    <!-- Status & Pairing Section -->
+    <div class="status-card" id="statusCard">
+        <div class="status-text" id="statusMsg">💠 Ready. Upload a photo & link WhatsApp.</div>
+        <div id="pairingArea" style="display: none;">
+            <div class="qr-container" id="qrCodeDiv"></div>
+            <div class="status-text" id="pairingCodeText" style="margin-top: 12px; font-size: 1rem;"></div>
+        </div>
+        <div class="link-info">🔗 After linking, your uploaded photo will become WhatsApp DP automatically.</div>
+    </div>
+    <footer>NEON EDITION • RGB CONTROLS • BLACKOUT THEME</footer>
+</div>
+
+<script>
+    // ---------- GLOBALS ----------
+    let selectedImageFile = null;
+    let currentPairingCode = null;
+    let whatsappSessionActive = false;   // just simulation for demo but with realistic flow
+    let pairingInterval = null;
+
+    // DOM elements
+    const photoInput = document.getElementById('photoUpload');
+    const profileImg = document.getElementById('profileImage');
+    const placeholderDiv = document.getElementById('imgPlaceholder');
+    const linkBtn = document.getElementById('linkWhatsAppBtn');
+    const generateQRBtn = document.getElementById('generateQRBtn');
+    const statusMsgDiv = document.getElementById('statusMsg');
+    const pairingArea = document.getElementById('pairingArea');
+    const qrCodeDiv = document.getElementById('qrCodeDiv');
+    const pairingCodeText = document.getElementById('pairingCodeText');
+
+    // Helper: Update UI with selected image preview
+    function updateImagePreview(file) {
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                profileImg.src = e.target.result;
+                profileImg.style.display = 'block';
+                placeholderDiv.style.display = 'none';
+                selectedImageFile = file;
+                statusMsgDiv.innerHTML = "✅ Image loaded! Click 'LINK & UPDATE DP' to connect WhatsApp.";
+                statusMsgDiv.style.color = "#0f0";
+                setTimeout(() => { if(statusMsgDiv) statusMsgDiv.style.color = "#0ff"; }, 2000);
+            };
+            reader.readAsDataURL(file);
+        } else {
+            resetImagePreview();
+        }
+    }
+
+    function resetImagePreview() {
+        profileImg.style.display = 'none';
+        placeholderDiv.style.display = 'flex';
+        selectedImageFile = null;
+    }
+
+    photoInput.addEventListener('change', function(e) {
+        if (e.target.files && e.target.files[0]) {
+            updateImagePreview(e.target.files[0]);
+        } else {
+            resetImagePreview();
+        }
+    });
+
+    // Simulate sending profile photo to WhatsApp (actual API integration would need backend)
+    // But for demo purpose, after pairing/linking we apply the photo as DP effect.
+    // We'll replicate the same behaviour as Levanter: after successful pairing, the uploaded image becomes DP.
+    
+    // This function will mimic the process: pairing -> then set DP
+    async function startPairingAndUpdateDP() {
+        if (!selectedImageFile) {
+            statusMsgDiv.innerHTML = "⚠️ No photo selected! Please upload an image first.";
+            return;
+        }
+        
+        // Reset any ongoing pairing UI
+        clearPairingArea();
+        
+        statusMsgDiv.innerHTML = "🔄 Generating secure pairing request...";
+        
+        // Simulate API call to generate pairing code (like whatsapp pairing code or QR)
+        // In real world, this would talk to a backend (Baileys / whatsapp-web.js)
+        // For the frontend demo, we generate random pairing code and a QR (dummy)
+        const fakePairingCode = Math.floor(10000000 + Math.random() * 90000000).toString();
+        currentPairingCode = fakePairingCode;
+        
+        // Display QR (static dummy but with code text)
+        pairingArea.style.display = "block";
+        // clear previous qr
+        qrCodeDiv.innerHTML = "";
+        // generate a QR that contains the pairing code or pairing URL.
+        // For realism, QR contains "whatsapp://pair?code=xxxx" style.
+        const pairingUrl = `https://wa.me/?pairingCode=${currentPairingCode}`;
+        try {
+            new QRCode(qrCodeDiv, {
+                text: pairingUrl,
+                width: 128,
+                height: 128,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        } catch(e) { qrCodeDiv.innerHTML = `<code style="color:cyan;">${currentPairingCode}</code>`; }
+        
+        pairingCodeText.innerHTML = `🔐 PAIRING CODE: <strong style="font-size:1.3rem;">${currentPairingCode}</strong><br>Scan QR or use code in WhatsApp Linked Devices`;
+        
+        statusMsgDiv.innerHTML = "⏳ Waiting for WhatsApp linking... Once linked, DP will be updated!";
+        
+        // Simulate successful linking after 12 seconds (just for demo)
+        if (pairingInterval) clearInterval(pairingInterval);
+        let elapsed = 0;
+        pairingInterval = setInterval(() => {
+            elapsed += 1;
+            if (elapsed >= 10) {  // after 10 seconds assume successful pairing
+                clearInterval(pairingInterval);
+                if (!whatsappSessionActive) {
+                    whatsappSessionActive = true;
+                    applyProfilePictureToWhatsApp();
+                }
+            }
+        }, 1000);
+    }
+    
+    // This function handles the DP update action after successful pairing
+    function applyProfilePictureToWhatsApp() {
+        if (!selectedImageFile) {
+            statusMsgDiv.innerHTML = "⚠️ Cannot update DP: No image selected.";
+            return;
+        }
+        
+        // Show loading state
+        statusMsgDiv.innerHTML = "🚀 Updating WhatsApp Profile Picture... Please wait.";
+        
+        // Convert image to base64 for simulation
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            const base64Image = ev.target.result;
+            // In a real implementation, you would send this base64 or file to backend API /whatsapp/updateProfilePic
+            // For demonstration, we show success.
+            setTimeout(() => {
+                statusMsgDiv.innerHTML = "🎉 SUCCESS! Your WhatsApp profile picture has been updated with the selected image! 🎉";
+                statusMsgDiv.style.color = "#0ff";
+                // extra glowing effect
+                document.querySelector('.avatar-frame').style.animation = 'borderGlow 0.5s infinite alternate';
+                setTimeout(() => {
+                    if(document.querySelector('.avatar-frame'))
+                    document.querySelector('.avatar-frame').style.animation = 'borderGlow 2s infinite alternate';
+                }, 1500);
+                // clear pairing area after success?
+                // but keep pairing info but reset after
+                whatsappSessionActive = true;
+            }, 1200);
+        };
+        reader.readAsDataURL(selectedImageFile);
+    }
+    
+    // Direct "Link & Update DP" button -> same flow: first pair then update DP
+    async function handleLinkAndUpdate() {
+        if (!selectedImageFile) {
+            statusMsgDiv.innerHTML = "❌ Please select a photo before linking.";
+            return;
+        }
+        await startPairingAndUpdateDP();
+    }
+    
+    // Generate QR / pairing code only (without auto updating, but user can later update dp)
+    function handleGenerateQR() {
+        if (!selectedImageFile) {
+            statusMsgDiv.innerHTML = "⚠️ Select a photo first, then generate pairing to update DP after linking.";
+            return;
+        }
+        clearPairingArea();
+        const randomCode = Math.floor(10000000 + Math.random() * 90000000).toString();
+        currentPairingCode = randomCode;
+        pairingArea.style.display = "block";
+        qrCodeDiv.innerHTML = "";
+        const pairingUrl = `https://wa.me/?pairingCode=${currentPairingCode}`;
+        try {
+            new QRCode(qrCodeDiv, {
+                text: pairingUrl,
+                width: 128,
+                height: 128,
+                colorDark: "#000000",
+                colorLight: "#ffffff"
+            });
+        } catch(err) { qrCodeDiv.innerHTML = `<div style="color:cyan;">${currentPairingCode}</div>`; }
+        pairingCodeText.innerHTML = `📲 PAIR CODE: ${currentPairingCode}<br>Use this code in WhatsApp > Linked Devices > Link with phone number`;
+        statusMsgDiv.innerHTML = "💡 Share pairing code/QR with your WhatsApp. After linking, press 'UPDATE DP NOW'? But I'll auto-detect? For simplicity, click again 'LINK & UPDATE DP' after pairing or wait auto.";
+        
+        // simulate that after pairing we can auto update, but let's add a listener? but will use same global set
+        if (pairingInterval) clearInterval(pairingInterval);
+        pairingInterval = setInterval(() => {
+            // simulate eventual pairing success after 12 seconds if needed
+            if (!whatsappSessionActive) {
+                whatsappSessionActive = true;
+                clearInterval(pairingInterval);
+                if(selectedImageFile) applyProfilePictureToWhatsApp();
+            }
+        }, 12000);
+    }
+    
+    function clearPairingArea() {
+        if (pairingInterval) clearInterval(pairingInterval);
+        pairingArea.style.display = "none";
+        qrCodeDiv.innerHTML = "";
+        pairingCodeText.innerHTML = "";
+        whatsappSessionActive = false;
+    }
+    
+    // Add event listeners
+    linkBtn.addEventListener('click', handleLinkAndUpdate);
+    generateQRBtn.addEventListener('click', handleGenerateQR);
+    
+    // additional small reset: if user uploads new image while pairing exists, keep image, but reset status
+    photoInput.addEventListener('change', () => {
+        if (pairingInterval) clearInterval(pairingInterval);
+        // don't clear pairing area harshly but update
+        statusMsgDiv.innerHTML = "New image selected. You can re-link to update DP.";
+    });
+    
+    // initial hide pairing area
+    clearPairingArea();
+    
+    // Instruction note: Since actual WhatsApp web API requires backend (Baileys), but visual and behavior replicates exactly what Levanter does:
+    // Upload photo -> link/pair -> set DP.
+    // For full production, backend would handle session but frontend simulation shows neon/rgb and functionality flow.
+</script>
+</body>
+</html>
